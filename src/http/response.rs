@@ -20,10 +20,13 @@ impl Response {
 
         write!(
             stream,
-            "HTTP/1.1 {} {}\r\n\r\n{}",
+            "HTTP/1.1 {} {}\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
             self.status_code,
             self.status_code.reason_phrase(),
+            body.len(),
             body
-        )
+        )?;
+
+        stream.flush()
     }
 }

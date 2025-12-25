@@ -1,4 +1,4 @@
-use crate::http::{Request};
+use crate::http::Request;
 use crate::thread_pool::ThreadPool;
 use crate::handler::Handler;
 use std::convert::TryFrom;
@@ -31,9 +31,13 @@ impl Server {
                     pool.execute(move || {
                         let mut buffer = [0; 1024];
                         match stream.read(&mut buffer) {
-                            Ok(_) => {
-                                println!("received request: {}", String::from_utf8_lossy(&buffer[..50]));
-                                let response = match Request::try_from(&buffer[..]) {
+                            Ok(0) => {
+                                return;
+                            }
+                            Ok(bytes_read) => {
+                                println!("received request: {}", String::from_utf8_lossy(&buffer[..bytes_read]));
+                                
+                                let response = match Request::try_from(&buffer[..bytes_read]) {
                                     Ok(request) => handler_clone.handle_request(&request),
                                     Err(e) => handler_clone.handle_bad_request(&e),
                                 };
